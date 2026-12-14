@@ -304,7 +304,11 @@ function prepare(id){
       loading='';
       stage(data);
       // Release the scratch arrays once the queue drains.
-      if(!loading)releaseTimer=setTimeout(releaseWorker,4000);
+      if(!loading){
+        // A fully warmed reel needs no more scratch buffers, even during playback.
+        if(ids.every(key=>key===upload?.id || FLOWER_META[key]))releaseWorker();
+        else releaseTimer=setTimeout(releaseWorker,4000);
+      }
     };
     worker.onerror=()=>{
       releaseWorker();

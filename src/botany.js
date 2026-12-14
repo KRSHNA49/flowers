@@ -78,8 +78,12 @@ function thread(steps,path){
 function blade(fr,pos,count,paint,fold,wet,{lip=false,delay,ink,edgeSteps=44}={}){
   function sample(u,v,line=false){
     const p=pos(u,v),w=fr.pt(p);
-    const area=cross(sub(pos(u+.001,v),p),sub(pos(u,v+.001),p));
-    const length=Math.hypot(area[0],area[1],area[2]);
+    const stage=lip?2+delay+.085*u*u:delay==null?undefined:3+delay+.078*u*u;
+    // The rose's ink strokes have a fixed pigment, independent of the normal.
+    if(ink && line)return [w,pen,fr.dir(fold(p,u,v)),stage];
+    const across=pos(u,v+.001),along=pos(u+.001,v);
+    const area=cross(sub(along,p),sub(across,p));
+    const length=sqrt(dot(area,area));
     const n=length?fr.dir([area[0]/length,area[1]/length,area[2]/length]):zero;
     const light=dot(n,LIGHT)*(n[2]<0?-1:1);
     const rim=smooth(.81,1,Math.max(abs(v),u));
@@ -87,9 +91,6 @@ function blade(fr,pos,count,paint,fold,wet,{lip=false,delay,ink,edgeSteps=44}={}
     const shade=.66+.43*Math.max(0,light)+.09*Math.max(0,-light)+transmission;
     const pigment=ink?paint(u,v,light,line):lit(paint(u,v),shade*(line?1.05:rnd(.91,1.08)));
     const delta=fr.dir(fold(p,u,v));
-    // Ordinary seeds occupy [0,1]. Timed petals share a delay across
-    // outlines, droplets and points, with the edge trailing the base.
-    const stage=lip?2+delay+.085*u*u:delay==null?undefined:3+delay+.078*u*u;
     if(line)return [w,pigment,delta,stage];
     const seed=stage??rand();
     // The last portion of a rolled lip covers much more area per sample.
@@ -159,6 +160,7 @@ function rosePetal(fr,o,t,pal,aperture){
   const span=1.70-.80*t+.14*cos(phase);
   const tilt=.061*sin(2*phase)+.032;
   const turn=o.az+.16*sin(phase);
+  const radialScale=.24+.76*pow(t,.76),phaseLift=.042*sin(phase);
   const delay=.20*(1-t)+.055*(1+sin(fr.pt(zero)[0]*3))+.017*cos(phase);
   function pos(u,v){
     u=clamp(u);
@@ -171,10 +173,11 @@ function rosePetal(fr,o,t,pal,aperture){
     const crease=(.029*abs(sin(4*v+phase))-.015)*u*u;
     const roll=edge*(.024+.095*outer+pleat*t+crease)*aperture;
     const az=turn+v*span*(.44+.56*sin(1.83*u))+.54*u+o.tw*u*u;
-    const r=(.035+.13*t)*sin(PI*h)+spine*(.16+.84*aperture)*(.24+.76*pow(t,.76));
+    const arch=sin(PI*h);
+    const r=(.035+.13*t)*arch+spine*(.16+.84*aperture)*radialScale;
     const radius=(r+roll+.024*t*h+pleat*u*t*.65)*(1+.12*v+.069*sin(phase+3*v)*u)*(1-.092*outer);
-    const lift=(1-aperture)*t*h*.61+.067*outer*sin(PI*h);
-    const height=z/scale+lift-.91*roll+u*(tilt*v-.40*shoulder+pleat*u+.042*sin(phase))+crease;
+    const lift=(1-aperture)*t*h*.61+.067*outer*arch;
+    const height=z/scale+lift-.91*roll+u*(tilt*v-.40*shoulder+pleat*u+phaseLift)+crease;
     return [scale*radius*cos(az),scale*radius*sin(az),scale*height];
   }
   // An upright bud with shoulders enclosing the centre. Preserve the ridges
@@ -365,13 +368,19 @@ function hydrangeaFloret(center,axis,r,tint,furled,inner,delay,back){
     const a=turn+k*PI/2+rnd(-.14,.14),ca=cos(a),sa=sin(a);
     const length=r*rnd(.86,1.14),width=length*rnd(.53,.72);
     const tilt=cup+rnd(-.23,.26),skew=rnd(-.19,.19);
+    // The cross-petal normal sample shares u with the surface point.
+    let lastU=-1,spread,arch;
     function pos(u,v){
       u=clamp(u);
-      const spread=pow(Math.max(0,sin(PI*pow(u,1.24))),.63);
+      if(lastU!==u){
+        lastU=u;
+        spread=pow(Math.max(0,sin(PI*pow(u,1.24))),.63);
+        arch=sin(PI*u);
+      }
       const s=width*v*spread+skew*length*u*u;
-      const reach=length*(.028+u+.036*v*sin(PI*u));
+      const reach=length*(.028+u+.036*v*arch);
       const crease=.20*abs(v)-.051*Math.exp(-v*v*36)+.052*sin(6*v+a+u);
-      const z=length*((.14+crease)*sin(PI*u)+tilt*u*u+.13*v*spread*cos(a));
+      const z=length*((.14+crease)*arch+tilt*u*u+.13*v*spread*ca);
       return [reach*ca-s*sa,reach*sa+s*ca,z];
     }
     function paint(u,v){
@@ -539,7 +548,7 @@ function shadeCloud(points,lines){
   // Average neighbouring texels so a thin filament doesn't cast a solid band.
   const size=448,map=new Float32Array(size*size);
   const scale=size/8;
-  const offsets=[-size,-1,0,1,size];
+  const shadow=(k,d)=>clamp((map[k]-d-.024)*16);
   for(const direction of [[-.72,1,.94],[-.44,.69,1],[.46,.86,.24]]){
     const z=norm(direction),x=norm(cross([0,1,0],z)),y=cross(z,x);
     map.fill(-10);
@@ -551,8 +560,7 @@ function shadeCloud(points,lines){
         if(u<1||v<1||u>=size-1||v>=size-1)continue;
         const k=v*size+u,d=a*z[0]+b*z[1]+c*z[2];
         if(write){map[k]=Math.max(map[k],d);continue;}
-        let cover=0;
-        for(const offset of offsets)cover+=clamp((map[k+offset]-d-.024)*16);
+        const cover=shadow(k-size,d)+shadow(k-1,d)+shadow(k,d)+shadow(k+1,d)+shadow(k+size,d);
         const f=cover*.032;
         layer[i+3]*=1-.89*f;layer[i+4]*=1-f;layer[i+5]*=1-.83*f;
       }
