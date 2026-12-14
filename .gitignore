@@ -8,6 +8,8 @@ Thumbs.db
 
 # Private originals, encrypted letter and every offline delivery
 /src/notes/
+/my-pictures/
+/docs/letter.tmp.sealed
 /src/notes.html
 /src/*.sealed
 /dist/

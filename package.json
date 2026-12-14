@@ -6,6 +6,8 @@
     "build": "node build.mjs",
     "build:pages": "node build.mjs --pages",
     "seal": "node seal-letter.mjs",
+    "pictures": "node seal-letter.mjs pictures",
+    "password": "node seal-letter.mjs password",
     "start": "node serve.mjs",
     "check:pages": "node check-viewer.mjs --pages",
     "check:viewer": "node check-viewer.mjs"

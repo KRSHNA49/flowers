@@ -1,5 +1,7 @@
 # love letter <3
 
+[open the flowers](https://krshna49.github.io/flowers/)
+
 heyyy, i saw a random reel on insta of some flowers blooming on a screen and thought "wait i wanna make one too"
 
 somehow ended up making seven bouquets lmao. i think it turned out pretty cool :)
@@ -26,6 +28,28 @@ npm start
 3. open [localhost:4173/flowers/](http://127.0.0.1:4173/flowers/) and enjoy :D
 
 drag to spin the bouquet, scroll or pinch to zoom, and tap a flower's name to watch it bloom again.
+
+## wanna make it yours?
+
+on your own fork, put your pictures in a folder called `my-pictures` next to `package.json`. name them `01.jpg`, `02.jpg`, etc. png, webp and gif work too. then run
+
+```sh
+npm run pictures
+```
+
+type a new password twice. it stays hidden while you type. this replaces the whole album on your local copy. you don't need the original password to make your own.
+
+to keep the pictures and just change the password, run `npm run password` and enter the current password first.
+
+preview with `npm start` and refresh the page. when you're happy, push only the encrypted letter to your fork.
+
+```sh
+git add docs/letter.sealed
+git commit -m "update my letter"
+git push
+```
+
+keep the originals in the ignored folder and use a unique passphrase. anyone can download the encrypted file, and old versions stay in git history.
 
 ## wanna build it yourself?
 
