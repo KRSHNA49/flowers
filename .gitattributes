@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.sealed binary
+*.jpg binary
+*.png binary
+*.zip binary
+*.webp binary

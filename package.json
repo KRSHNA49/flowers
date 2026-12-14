@@ -1,0 +1,16 @@
+{
+  "name": "botanical-point-lines",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:pages": "node build.mjs --pages",
+    "seal": "node seal-letter.mjs",
+    "start": "node serve.mjs",
+    "check:pages": "node check-viewer.mjs --pages",
+    "check:viewer": "node check-viewer.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.55.0"
+  }
+}

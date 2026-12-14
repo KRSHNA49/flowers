@@ -1,0 +1,29 @@
+# Local dependencies and secrets
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Private originals, encrypted letter and every offline delivery
+/src/notes/
+/src/notes.html
+/src/*.sealed
+/dist/
+/bouquet.js
+/studio.css
+*.zip
+/backups/
+/.original-dec05/
+/visual-checks/
+/BOTANICAL-NOTES.md
+
+# The unmodified upstream checkout is a local build input.
+/reference/
+
+# Only ship the viewer and its on-demand, encrypted payload.
+/docs/*
+!/docs/index.html
+!/docs/letter.sealed
+!/docs/.nojekyll

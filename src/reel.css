@@ -1,0 +1,34 @@
+
+/* Local input and viewport adjustments to the original demo. */
+#gl { z-index: 1; cursor: grab; outline-offset: -4px; }
+#gl:active { cursor: grabbing; }
+#ui { bottom: max(20px,env(safe-area-inset-bottom)); }
+#status { position: absolute; z-index: 5; inset-inline: 16px; top: 45%; text-align: center; color: #bbb; pointer-events: none; }
+.pill:focus-visible, #gl:focus-visible { outline: 1px solid #ccc; }
+.motion { position: fixed; z-index: 5; right: max(12px, env(safe-area-inset-right)); top: max(4px,env(safe-area-inset-top)); display: flex; }
+.motion button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #bab5b1; cursor: pointer; }
+.motion button:hover, .motion button:focus-visible { color: white; background: #ffffff14; }
+.motion button:disabled { opacity: .4; cursor: default; }
+.motion button:active:not(:disabled) { color: white; background: #ffffff24; }
+#play[data-running="true"] .start, #play:not([data-running="true"]) .stop { display: none; }
+#ui.side { left: max(12px,env(safe-area-inset-left)); bottom: 50%; transform: translateY(50%); flex-direction: column; align-items: stretch; border-radius: 24px; max-height: 95dvh; overflow-y: auto; }
+#ui.side .pill { text-align: left; }
+@media (pointer:coarse) {
+  .pill { min-height: 44px; }
+}
+@media (max-height:540px) {
+  #ui { bottom: 6px; padding: 3px 6px; gap: 2px; }
+}
+@media (max-width:650px) {
+  #ui { bottom: max(12px,env(safe-area-inset-bottom)); gap: 2px; padding: 4px 6px; }
+  .pill { padding-inline: 10px; }
+  #ui.side { left: 6px; bottom: 8px; transform: none; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+  #ui.side .pill { width: 70px; white-space: normal; padding: 4px; font-size: 11px; }
+}
+@media (max-width:480px) {
+  .motion { right: 6px; }
+  .motion button { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pill { transition: none; }
+}

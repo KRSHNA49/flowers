@@ -1,0 +1,149 @@
+#letter {
+  position: fixed;
+  top: max(4px,env(safe-area-inset-top));
+  left: max(10px,env(safe-area-inset-left));
+  z-index: 4;
+  pointer-events: none;
+}
+#letter button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#heart {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #846b74;
+  transition: color .3s;
+}
+#heart svg { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linejoin: round; }
+#letter button:focus-visible { outline: 1px solid #aaa; outline-offset: 2px; }
+#heart:focus-visible { color: #ebc3cb; }
+@media (hover:hover) { #heart:hover { color: #b99199; } }
+#letter.open #heart { color: #c08c9a; }
+#letter.open #heart svg { fill: #c08c9a33; }
+@media (prefers-reduced-motion:no-preference) {
+  #lock[open] { animation: unseal .24s ease-out; }
+  #letter.open #heart svg { animation: heartbeat .64s ease-out; }
+}
+@keyframes unseal {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes heartbeat {
+  24% { transform: scale(1.22); }
+  46% { transform: scale(.95); }
+  67% { transform: scale(1.12); }
+}
+#lock {
+  position: fixed;
+  inset: max(56px,calc(env(safe-area-inset-top) + 48px)) auto auto max(16px,env(safe-area-inset-left));
+  z-index: 12;
+  width: min(288px, max(220px, 22vw), calc(100vw - 32px));
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #373737;
+  border-radius: 16px;
+  background: #000;
+  color: #fafafa;
+  color-scheme: dark;
+}
+#lock:has(~ #ui.side) { left: auto; right: max(16px,env(safe-area-inset-right)); }
+#unlock { padding: 24px 20px 4px; text-align: center; }
+#lock-title { display: block; margin: 8px 0 16px; font: 20px Georgia, serif; }
+#lock button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #ddd;
+  cursor: pointer;
+}
+#lock #dismiss { position: absolute; top: 0; right: 0; color: #aaa; }
+#lock button:hover { color: white; }
+#lock button:disabled { opacity: .45; }
+.code-entry { display: flex; border: 1px solid #555; border-radius: 10px; }
+.code-entry:focus-within { border-color: #aaa; }
+#password {
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 0 16px;
+  border: none;
+  outline: none;
+  background: black;
+  border-radius: inherit;
+  color: inherit;
+  font-size: 20px;
+  letter-spacing: 4px;
+  user-select: text;
+}
+#lock-error { min-height: 20px; margin: 8px 0 0; color: #ccc; font-size: 13px; }
+#letter #wish {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#wish {
+  position: absolute;
+  left: 16px;
+  top: 56px;
+  width: min(21vw, 36dvh, 256px);
+  aspect-ratio: 1;
+  transform-origin: top left;
+}
+#wish[hidden] { display: none; }
+#wish span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 7px #0004, 0 10px 26px #0003;
+  background: #fff;
+  opacity: 0;
+  transform: translateY(4%) scale(.9);
+  transition: opacity .26s, transform .44s cubic-bezier(.2,.7,.25,1);
+}
+#wish [data-depth="2"] { opacity: .78; transform: translate(2%,2%) rotate(-5deg) scale(.96); }
+#wish [data-depth="1"] { opacity: .94; transform: translate(2%,1%) rotate(4deg) scale(.98); }
+#wish [data-depth="0"] { opacity: 1; transform: rotate(-1.5deg); }
+#wish [data-depth="-1"] { transform: translate(-30%,9%) rotate(-13deg) scale(.94); }
+#wish:active [data-depth="0"] { transform: translate(2%,2%) scale(1.055); transition-delay: .18s; }
+#wish .cap { background: #f6f5eb; }
+#wish .peace { background: #382417; }
+#wish .kiss { background: #50251a; }
+#wish .hell { background: #350b0c; }
+#wish span:first-child { background: #e8cbfb; }
+#wish img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; pointer-events: none; }
+/* Keep the screenshot's social controls outside the illustrated part of the note. */
+#wish .kitten img { clip-path: polygon(0 0,100% 0,100% 55%,86% 55%,86% 98%,0 98%); }
+@media (max-width: 760px) {
+  #wish { left: 8px; width: min(42vw, 38dvh, 184px); }
+}
+#letter:has(~ #ui.side) #wish {
+  position: fixed;
+  top: max(60px,calc(env(safe-area-inset-top) + 56px));
+  left: auto;
+  right: max(24px,env(safe-area-inset-right));
+  transform-origin: top right;
+}
+@media (max-height: 500px) {
+  #letter:has(~ #ui.side) { left: auto; right: max(140px,calc(env(safe-area-inset-right) + 136px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wish span, #heart { transition: none; }
+}
+/* Keep both depths in the canvas stacking context. The controls stay above both. */
+#shower { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#shower svg { position: absolute; top: 0; left: 0; z-index: 3; }
+#shower svg.far { z-index: 0; }
