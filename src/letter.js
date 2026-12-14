@@ -101,7 +101,7 @@
     notes=[];
     letter.classList.remove('open');
     heart.setAttribute('aria-expanded','false');
-    heart.setAttribute('aria-label','Open love letter');
+    heart.setAttribute('aria-label','Open letter');
     heart.setAttribute('aria-haspopup','dialog');
   }
   function scheduleNote(){
@@ -188,7 +188,7 @@
     wish.hidden=false;
     letter.classList.add('open');
     heart.setAttribute('aria-expanded','true');
-    heart.setAttribute('aria-label','Close love letter');
+    heart.setAttribute('aria-label','Close letter');
     heart.removeAttribute('aria-haspopup');
     const motion=new URLSearchParams(location.search).get('motion')??document.documentElement.dataset.motion;
     const reduced=motion==='off';

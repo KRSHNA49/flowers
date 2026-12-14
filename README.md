@@ -1,4 +1,4 @@
-# love letter <3
+# Flowers
 
 [open the flowers](https://krshna49.github.io/flowers/)
 
